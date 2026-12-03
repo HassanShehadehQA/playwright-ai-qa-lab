@@ -17,7 +17,10 @@ export default defineConfig(
   {
     files: ['tests/**/*.ts'],
     extends: [playwright.configs['flat/recommended']],
-    rules: { 'playwright/no-wait-for-timeout': 'error' },
+    rules: {
+      'playwright/no-wait-for-timeout': 'error',
+      'playwright/expect-expect': ['warn', { assertFunctionNames: ['expectLoaded'] }],
+    },
   },
   prettier,
 );
