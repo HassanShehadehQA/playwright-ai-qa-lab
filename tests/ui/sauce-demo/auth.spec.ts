@@ -2,6 +2,9 @@ import { test, expect } from '../../../src/fixtures/pages';
 import { SauceUsers, InvalidData, ErrorMsgs } from '../../../src/data/sauce-demo';
 import { env } from '../../../src/utils/env';
 
+// Login is the behavior under test: start without the shared session
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test.describe('Authentication', () => {
   test.beforeEach(async ({ loginPage }) => {
     await loginPage.goto();

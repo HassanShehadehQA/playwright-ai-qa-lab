@@ -9,6 +9,9 @@ import {
   TitlesHeaders,
 } from '../../../src/data/sauce-demo';
 
+// Login is the behavior under test: start without the shared session
+test.use({ storageState: { cookies: [], origins: [] } });
+
 // performance_glitch_user's login is deliberately slow (BUG-001). This allowance applies
 // only to that one assertion; the global expect timeout stays unchanged.
 const GLITCH_LOGIN_TIMEOUT_MS = 10_000;
