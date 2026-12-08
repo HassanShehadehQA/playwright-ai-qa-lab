@@ -92,7 +92,7 @@ test.describe('Authentication', () => {
       });
 
       await test.step('click logout', async () => {
-        await inventoryPage.logout();
+        await inventoryPage.header.logout();
       });
 
       await test.step('login page is displayed', async () => {
