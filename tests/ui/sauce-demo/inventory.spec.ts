@@ -1,6 +1,6 @@
-import { test, expect, type Page } from '@playwright/test';
-import { SauceRoutes, SauceSortOptions, SauceUsers } from '../../../src/data/sauce-demo';
-import { env } from '../../../src/utils/env';
+import { type Page } from '@playwright/test';
+import { test, expect } from '../../../src/fixtures/pages';
+import { SauceSortOptions } from '../../../src/data/sauce-demo';
 
 test.describe('Inventory', () => {
   const selectSortOption = (page: Page, label: string) =>
@@ -13,11 +13,9 @@ test.describe('Inventory', () => {
   const sortByPriceDescending = (prices: string[]) =>
     [...prices].sort((a, b) => toNumber(b) - toNumber(a));
 
-  test.beforeEach(async ({ page }) => {
-    await page.goto(SauceRoutes.loginPage);
-    await page.getByLabel('Username').fill(SauceUsers.standard);
-    await page.getByLabel('Password').fill(env.saucePassword);
-    await page.getByRole('button', { name: 'Login' }).click();
+  test.beforeEach(async ({ inventoryPage }) => {
+    await inventoryPage.goto();
+    await inventoryPage.expectLoaded();
   });
 
   test(

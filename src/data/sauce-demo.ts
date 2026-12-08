@@ -44,6 +44,7 @@ export const SauceRoutes = {
   cartPage: /\/cart\.html$/,
   checkoutInfoPage: /\/checkout-step-one\.html$/,
   checkoutOverviewPage: /\/checkout-step-two\.html$/,
+  inventory: '/inventory.html',
 } as const;
 
 export const SauceProducts = {
@@ -62,4 +63,8 @@ export const SauceBackPackPriceSummary = {
   itemTotal: 'Item total: $29.99',
   tax: 'Tax: $2.40',
   total: 'Total: $32.39',
+} as const;
+
+export const AuthStates = {
+  standardUser: 'playwright/.auth/standard-user.json',
 } as const;
