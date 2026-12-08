@@ -1,13 +1,12 @@
-import { test, expect, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { test, expect } from '../../../src/fixtures/pages';
 import {
   CartLink,
   SauceBackPackPriceSummary,
   SauceProducts,
   SauceRoutes,
-  SauceUsers,
   TitlesHeaders,
 } from '../../../src/data/sauce-demo';
-import { env } from '../../../src/utils/env';
 
 test.describe('Checkout', () => {
   const productCard = (page: Page, name: string) =>
@@ -29,11 +28,9 @@ test.describe('Checkout', () => {
     total: toCents(await page.getByTestId('total-label').textContent()),
   });
 
-  test.beforeEach(async ({ page }) => {
-    await page.goto(SauceRoutes.loginPage);
-    await page.getByLabel('Username').fill(SauceUsers.standard);
-    await page.getByLabel('Password').fill(env.saucePassword);
-    await page.getByRole('button', { name: 'Login' }).click();
+  test.beforeEach(async ({ inventoryPage }) => {
+    await inventoryPage.goto();
+    await inventoryPage.expectLoaded();
   });
 
   test('checkout button opens the your information step', { tag: '@smoke' }, async ({ page }) => {

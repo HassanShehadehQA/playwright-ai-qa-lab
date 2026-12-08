@@ -12,6 +12,10 @@ export class InventoryPage {
     this.title = page.getByTestId('title'); // title is a <span>, no heading role
   }
 
+  async goto() {
+    await this.page.goto(SauceRoutes.inventory);
+  }
+
   async logout() {
     await this.menuButton.click();
     await this.logoutButton.click();

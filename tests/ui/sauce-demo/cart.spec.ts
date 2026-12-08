@@ -1,6 +1,6 @@
-import { test, expect, type Page } from '@playwright/test';
-import { CartLink, SauceProducts, SauceRoutes, SauceUsers } from '../../../src/data/sauce-demo';
-import { env } from '../../../src/utils/env';
+import { test, expect } from '../../../src/fixtures/pages';
+import { type Page } from '@playwright/test';
+import { CartLink, SauceProducts } from '../../../src/data/sauce-demo';
 
 test.describe('Cart', () => {
   const productCard = (page: Page, name: string) =>
@@ -8,11 +8,9 @@ test.describe('Cart', () => {
 
   const cartLink = (page: Page) => page.getByRole('button', { name: CartLink.anyCount });
 
-  test.beforeEach(async ({ page }) => {
-    await page.goto(SauceRoutes.loginPage);
-    await page.getByLabel('Username').fill(SauceUsers.standard);
-    await page.getByLabel('Password').fill(env.saucePassword);
-    await page.getByRole('button', { name: 'Login' }).click();
+  test.beforeEach(async ({ inventoryPage }) => {
+    await inventoryPage.goto();
+    await inventoryPage.expectLoaded();
   });
 
   test('adding a product updates the cart to 1 item', { tag: '@smoke' }, async ({ page }) => {
