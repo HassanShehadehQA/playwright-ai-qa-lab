@@ -68,3 +68,9 @@ export const SauceBackPackPriceSummary = {
 export const AuthStates = {
   standardUser: 'playwright/.auth/standard-user.json',
 } as const;
+
+export type CustomerInfo = {
+  firstName: string;
+  lastName: string;
+  postalCode: string;
+};
