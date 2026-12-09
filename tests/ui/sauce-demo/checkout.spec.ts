@@ -9,11 +9,6 @@ import {
 } from '../../../src/data/sauce-demo';
 
 test.describe('Checkout', () => {
-  const productCard = (page: Page, name: string) =>
-    page.getByTestId('inventory-item').filter({ hasText: name });
-
-  const cartLink = (page: Page) => page.getByRole('button', { name: CartLink.anyCount });
-
   const toCents = (label: string | null): number => {
     const amount = label?.split('$')[1];
     if (amount === undefined) {
@@ -33,49 +28,44 @@ test.describe('Checkout', () => {
     await inventoryPage.expectLoaded();
   });
 
-  test('checkout button opens the your information step', { tag: '@smoke' }, async ({ page }) => {
-    await test.step('add a product and the cart reports 1 item', async () => {
-      await productCard(page, SauceProducts.backpack)
-        .getByRole('button', { name: 'Add to cart' })
-        .click();
+  test(
+    'checkout button opens the your information step',
+    { tag: '@smoke' },
+    async ({ page, inventoryPage, cartPage }) => {
+      await test.step('add a product and the cart reports 1 item', async () => {
+        await inventoryPage.addToCart(SauceProducts.backpack);
+        await expect(inventoryPage.header.cartButton).toHaveAccessibleName(CartLink.oneItem);
+      });
 
-      await expect(cartLink(page)).toHaveAccessibleName(CartLink.oneItem);
-    });
+      await test.step('cart link opens the cart', async () => {
+        await inventoryPage.header.openCart();
+        await cartPage.expectLoaded();
+      });
 
-    await test.step('cart link opens the cart', async () => {
-      await cartLink(page).click();
-
-      await expect(page).toHaveURL(SauceRoutes.cartPage);
-      await expect(page.getByTestId('title')).toHaveText(TitlesHeaders.cartHeader);
-    });
-
-    await test.step('checkout button opens step 1', async () => {
-      await page.getByRole('button', { name: 'Checkout' }).click();
-
-      await expect(page).toHaveURL(SauceRoutes.checkoutInfoPage);
-      await expect(page.getByTestId('title')).toHaveText(TitlesHeaders.checkoutInfoHeader);
-    });
-  });
+      await test.step('checkout button opens step 1', async () => {
+        await cartPage.checkout();
+        await expect(page).toHaveURL(SauceRoutes.checkoutInfoPage);
+        await expect(page.getByTestId('title')).toHaveText(TitlesHeaders.checkoutInfoHeader);
+      });
+    },
+  );
 
   test(
     'checkout overview total equals item total plus tax',
     { tag: '@regression' },
-    async ({ page }) => {
+    async ({ page, inventoryPage, cartPage }) => {
       await test.step('add the backpack and the cart reports 1 item', async () => {
-        await productCard(page, SauceProducts.backpack)
-          .getByRole('button', { name: 'Add to cart' })
-          .click();
-        await expect(cartLink(page)).toHaveAccessibleName(CartLink.oneItem);
+        await inventoryPage.addToCart(SauceProducts.backpack);
+        await expect(inventoryPage.header.cartButton).toHaveAccessibleName(CartLink.oneItem);
       });
 
       await test.step('cart link opens cart', async () => {
-        await cartLink(page).click();
-        await expect(page).toHaveURL(SauceRoutes.cartPage);
-        await expect(page.getByTestId('title')).toHaveText(TitlesHeaders.cartHeader);
+        await inventoryPage.header.openCart();
+        await cartPage.expectLoaded();
       });
 
       await test.step('checkout button opens step 1', async () => {
-        await page.getByRole('button', { name: 'Checkout' }).click();
+        await cartPage.checkout();
         await expect(page).toHaveURL(SauceRoutes.checkoutInfoPage);
         await expect(page.getByTestId('title')).toHaveText(TitlesHeaders.checkoutInfoHeader);
       });
@@ -104,7 +94,6 @@ test.describe('Checkout', () => {
 
       await test.step('checkout total has correct amount', async () => {
         const summary = await readPriceSummary(page);
-
         expect(summary.total).toBe(summary.subTotal + summary.tax);
       });
     },

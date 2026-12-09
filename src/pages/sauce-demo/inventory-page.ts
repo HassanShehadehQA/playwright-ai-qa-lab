@@ -1,29 +1,37 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { SauceRoutes, TitlesHeaders } from '../../data/sauce-demo';
+import { Header } from '../../components/sauce-demo/header';
 
 export class InventoryPage {
-  readonly menuButton: Locator;
-  readonly logoutButton: Locator;
+  readonly header: Header;
   readonly title: Locator;
+  readonly productCards: Locator;
 
   constructor(private readonly page: Page) {
-    this.menuButton = page.getByRole('button', { name: 'Open Menu' });
-    this.logoutButton = page.getByRole('button', { name: 'Logout' });
+    this.header = new Header(page);
     this.title = page.getByTestId('title'); // title is a <span>, no heading role
+    this.productCards = page.getByTestId('inventory-item');
   }
 
   async goto() {
     await this.page.goto(SauceRoutes.inventory);
   }
 
-  async logout() {
-    await this.menuButton.click();
-    await this.logoutButton.click();
-  }
-
   async expectLoaded() {
     await expect(this.page).toHaveURL(SauceRoutes.productsMainPage);
     await expect(this.page).toHaveTitle(TitlesHeaders.mainTitle);
     await expect(this.title).toHaveText(TitlesHeaders.productHeader);
+  }
+
+  productCard(name: string): Locator {
+    return this.productCards.filter({ hasText: name });
+  }
+
+  async addToCart(name: string) {
+    await this.productCard(name).getByRole('button', { name: 'Add to cart' }).click();
+  }
+
+  async removeFromCart(name: string) {
+    await this.productCard(name).getByRole('button', { name: 'Remove' }).click();
   }
 }
