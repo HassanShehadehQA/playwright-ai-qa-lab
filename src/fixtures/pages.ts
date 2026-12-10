@@ -4,6 +4,7 @@ import { InventoryPage } from '../pages/sauce-demo/inventory-page';
 import { CartPage } from '../pages/sauce-demo/cart-page';
 import { CheckoutInfoPage } from '../pages/sauce-demo/checkout-info-page';
 import { CheckoutOverviewPage } from '../pages/sauce-demo/checkout-overview-page';
+import { CheckoutCompletePage } from '../pages/sauce-demo/checkout-complete-page';
 
 type Pages = {
   loginPage: LoginPage;
@@ -11,6 +12,7 @@ type Pages = {
   cartPage: CartPage;
   checkoutInfoPage: CheckoutInfoPage;
   checkoutOverviewPage: CheckoutOverviewPage;
+  checkoutCompletePage: CheckoutCompletePage;
 };
 
 export const test = base.extend<Pages>({
@@ -28,6 +30,9 @@ export const test = base.extend<Pages>({
   },
   checkoutOverviewPage: async ({ page }, use) => {
     await use(new CheckoutOverviewPage(page));
+  },
+  checkoutCompletePage: async ({ page }, use) => {
+    await use(new CheckoutCompletePage(page));
   },
 });
 export { expect } from '@playwright/test';

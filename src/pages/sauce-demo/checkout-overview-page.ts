@@ -16,6 +16,7 @@ export class CheckoutOverviewPage {
   readonly subTotal: Locator;
   readonly taxLabel: Locator;
   readonly totalLabel: Locator;
+  readonly finishButton: Locator;
 
   constructor(private readonly page: Page) {
     this.header = new Header(page);
@@ -23,6 +24,7 @@ export class CheckoutOverviewPage {
     this.subTotal = page.getByTestId('subtotal-label');
     this.taxLabel = page.getByTestId('tax-label');
     this.totalLabel = page.getByTestId('total-label');
+    this.finishButton = page.getByRole('button', { name: 'Finish' });
   }
 
   async expectLoaded() {
@@ -37,5 +39,9 @@ export class CheckoutOverviewPage {
       tax: toCents(await this.taxLabel.textContent()),
       total: toCents(await this.totalLabel.textContent()),
     };
+  }
+
+  async finish() {
+    await this.finishButton.click();
   }
 }
