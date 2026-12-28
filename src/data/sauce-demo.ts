@@ -36,6 +36,8 @@ export const TitlesHeaders = {
   checkoutInfoHeader: 'Checkout: Your Information',
   checkoutOverviewHeader: 'Checkout: Overview',
   cartHeader: 'Your Cart',
+  checkoutCompleteHeader: 'Checkout: Complete!',
+  thankYouHeader: 'Thank you for your order!',
 } as const;
 
 export const SauceRoutes = {
@@ -44,6 +46,7 @@ export const SauceRoutes = {
   cartPage: /\/cart\.html$/,
   checkoutInfoPage: /\/checkout-step-one\.html$/,
   checkoutOverviewPage: /\/checkout-step-two\.html$/,
+  checkoutCompletePage: /\/checkout-complete\.html$/,
   inventory: '/inventory.html',
 } as const;
 
@@ -68,3 +71,9 @@ export const SauceBackPackPriceSummary = {
 export const AuthStates = {
   standardUser: 'playwright/.auth/standard-user.json',
 } as const;
+
+export type CustomerInfo = {
+  firstName: string;
+  lastName: string;
+  postalCode: string;
+};
