@@ -1,7 +1,6 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '../../../src/fixtures/pages';
 import { env } from '../../../src/utils/env';
 import {
-  CartLink,
   CheckoutCustomer,
   SauceProducts,
   SauceRoutes,
@@ -21,27 +20,21 @@ const GLITCH_LOGIN_TIMEOUT_MS = 10_000;
 const LOGIN_BUDGET_MS = 2_500;
 
 test.describe('Problem users', () => {
-  const logIn = async (page: Page, username: string) => {
-    await page.getByLabel('Username').fill(username);
-    await page.getByLabel('Password').fill(env.saucePassword);
-    await page.getByRole('button', { name: 'Login' }).click();
-  };
-
-  test.beforeEach(async ({ page }) => {
-    await page.goto(SauceRoutes.loginPage);
+  test.beforeEach(async ({ loginPage }) => {
+    await loginPage.goto();
   });
 
   test(
     'performance glitch user can log in despite a slow response',
     { tag: '@regression' },
-    async ({ page }) => {
+    async ({ inventoryPage, loginPage, page }) => {
       await test.step('user logs in and sees the products page', async () => {
         const loginStartedAt = Date.now();
-        await logIn(page, SauceUsers.glitch);
+        await loginPage.login(SauceUsers.glitch, env.saucePassword);
 
         await expect(page).toHaveURL(SauceRoutes.productsMainPage);
         // The URL changes immediately; the products page is what renders slowly.
-        await expect(page.getByTestId('title')).toHaveText(TitlesHeaders.productHeader, {
+        await expect(inventoryPage.title).toHaveText(TitlesHeaders.productHeader, {
           timeout: GLITCH_LOGIN_TIMEOUT_MS,
         });
 
@@ -56,15 +49,15 @@ test.describe('Problem users', () => {
   test(
     'performance glitch user sees the products page within the login budget',
     { tag: '@regression' },
-    async ({ page }) => {
+    async ({ loginPage, inventoryPage }) => {
       test.fail(true, 'BUG-001 in docs/BUGS.md: products page takes ~5s to render after login');
 
       await test.step('products page renders within the budget after login', async () => {
         // Timed from before the click: Firefox and WebKit absorb the delay in the click
         // itself, Chromium in the next assertion, so an assertion timeout alone misses it.
         const loginStartedAt = Date.now();
-        await logIn(page, SauceUsers.glitch);
-        await expect(page.getByTestId('title')).toHaveText(TitlesHeaders.productHeader, {
+        await loginPage.login(SauceUsers.glitch, env.saucePassword);
+        await expect(inventoryPage.title).toHaveText(TitlesHeaders.productHeader, {
           timeout: GLITCH_LOGIN_TIMEOUT_MS,
         });
 
@@ -76,32 +69,26 @@ test.describe('Problem users', () => {
   test(
     'problem user can enter a last name at checkout',
     { tag: '@regression' },
-    async ({ page }) => {
+    async ({ loginPage, inventoryPage, cartPage, checkoutInfoPage }) => {
       test.fail(true, 'BUG-002 in docs/BUGS.md: typing in Last Name overwrites First Name');
 
       await test.step('user logs in and opens checkout with one item', async () => {
-        await logIn(page, SauceUsers.problem);
-        await page
-          .getByTestId('inventory-item')
-          .filter({ hasText: SauceProducts.backpack })
-          .getByRole('button', { name: 'Add to cart' })
-          .click();
-        await page.getByRole('button', { name: CartLink.anyCount }).click();
-        await page.getByRole('button', { name: 'Checkout' }).click();
-
-        await expect(page).toHaveURL(SauceRoutes.checkoutInfoPage);
+        await loginPage.login(SauceUsers.problem, env.saucePassword);
+        await inventoryPage.expectLoaded();
+        await inventoryPage.addToCart(SauceProducts.backpack);
+        await inventoryPage.header.openCart();
+        await cartPage.checkout();
+        await checkoutInfoPage.expectLoaded();
       });
 
       await test.step('user fills in their information', async () => {
-        await page.getByLabel('First Name').fill(CheckoutCustomer.firstName);
-        await page.getByLabel('Last Name').fill(CheckoutCustomer.lastName);
-        await page.getByLabel('Zip/Postal Code').fill(CheckoutCustomer.postalCode);
+        await checkoutInfoPage.fillInfo(CheckoutCustomer);
       });
 
       await test.step('every field keeps what the user typed', async () => {
-        await expect(page.getByLabel('First Name')).toHaveValue(CheckoutCustomer.firstName);
-        await expect(page.getByLabel('Last Name')).toHaveValue(CheckoutCustomer.lastName);
-        await expect(page.getByLabel('Zip/Postal Code')).toHaveValue(CheckoutCustomer.postalCode);
+        await expect(checkoutInfoPage.firstName).toHaveValue(CheckoutCustomer.firstName);
+        await expect(checkoutInfoPage.lastName).toHaveValue(CheckoutCustomer.lastName);
+        await expect(checkoutInfoPage.postalCode).toHaveValue(CheckoutCustomer.postalCode);
       });
     },
   );

@@ -1,5 +1,10 @@
 import { test, expect } from '../../../src/fixtures/pages';
-import { CartLink, SauceBackPackPriceSummary, SauceProducts } from '../../../src/data/sauce-demo';
+import {
+  CartLink,
+  CheckoutCustomer,
+  SauceBackPackPriceSummary,
+  SauceProducts,
+} from '../../../src/data/sauce-demo';
 
 test.describe('Checkout', () => {
   test.beforeEach(async ({ inventoryPage }) => {
@@ -48,11 +53,7 @@ test.describe('Checkout', () => {
       });
 
       await test.step('fill out details', async () => {
-        await checkoutInfoPage.fillInfo({
-          firstName: 'Testing',
-          lastName: 'Analyst',
-          postalCode: '11111',
-        });
+        await checkoutInfoPage.fillInfo(CheckoutCustomer);
       });
 
       await test.step('continue button opens step 2', async () => {
@@ -103,11 +104,7 @@ test.describe('Checkout', () => {
       });
 
       await test.step('fill out details', async () => {
-        await checkoutInfoPage.fillInfo({
-          firstName: 'Testing',
-          lastName: 'Analyst',
-          postalCode: '11111',
-        });
+        await checkoutInfoPage.fillInfo(CheckoutCustomer);
       });
 
       await test.step('continue button opens step 2', async () => {
