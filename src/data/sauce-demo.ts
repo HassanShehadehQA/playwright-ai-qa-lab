@@ -77,3 +77,7 @@ export type CustomerInfo = {
   lastName: string;
   postalCode: string;
 };
+
+export const SauceInventory = {
+  productCount: 6,
+} as const;
