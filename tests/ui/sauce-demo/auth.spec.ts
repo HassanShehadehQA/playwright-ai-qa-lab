@@ -2,6 +2,8 @@ import { test, expect } from '../../../src/fixtures/pages';
 import { SauceUsers, InvalidData, ErrorMsgs } from '../../../src/data/sauce-demo';
 import { env } from '../../../src/utils/env';
 
+const otherUsersWhoCanLogIn = [SauceUsers.problem, SauceUsers.error, SauceUsers.visual];
+
 // Login is the behavior under test: start without the shared session
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -10,6 +12,22 @@ test.describe('Authentication', () => {
     await loginPage.goto();
     await loginPage.expectLoaded();
   });
+
+  for (const user of otherUsersWhoCanLogIn) {
+    test(
+      `${user} can log in and see products page`,
+      { tag: '@regression' },
+      async ({ loginPage, inventoryPage }) => {
+        await test.step(`log in as ${user}`, async () => {
+          await loginPage.login(user, env.saucePassword);
+        });
+
+        await test.step('products page is shown', async () => {
+          await inventoryPage.expectLoaded();
+        });
+      },
+    );
+  }
 
   test(
     'user can log in with valid credentials',

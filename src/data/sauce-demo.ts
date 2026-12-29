@@ -3,6 +3,8 @@ export const SauceUsers = {
   lockedOut: 'locked_out_user',
   glitch: 'performance_glitch_user',
   problem: 'problem_user',
+  error: 'error_user',
+  visual: 'visual_user',
 } as const;
 
 export const CheckoutCustomer = {
