@@ -1,10 +1,6 @@
 import { test, expect } from '../../../src/fixtures/pages';
-import {
-  CartLink,
-  CheckoutCustomer,
-  SauceBackPackPriceSummary,
-  SauceProducts,
-} from '../../../src/data/sauce-demo';
+import { CartLink, SauceBackPackPriceSummary, SauceProducts } from '../../../src/data/sauce-demo';
+import { buildCustomer } from '../../../src/data/factories';
 
 test.describe('Checkout', () => {
   test.beforeEach(async ({ inventoryPage }) => {
@@ -53,7 +49,9 @@ test.describe('Checkout', () => {
       });
 
       await test.step('fill out details', async () => {
-        await checkoutInfoPage.fillInfo(CheckoutCustomer);
+        const customer = buildCustomer();
+        test.info().annotations.push({ type: 'customer', description: JSON.stringify(customer) });
+        await checkoutInfoPage.fillInfo(customer);
       });
 
       await test.step('continue button opens step 2', async () => {
@@ -104,7 +102,9 @@ test.describe('Checkout', () => {
       });
 
       await test.step('fill out details', async () => {
-        await checkoutInfoPage.fillInfo(CheckoutCustomer);
+        const customer = buildCustomer();
+        test.info().annotations.push({ type: 'customer', description: JSON.stringify(customer) });
+        await checkoutInfoPage.fillInfo(customer);
       });
 
       await test.step('continue button opens step 2', async () => {
